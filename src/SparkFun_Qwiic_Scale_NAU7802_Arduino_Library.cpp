@@ -159,7 +159,7 @@ bool NAU7802::waitForCalibrateAFE(unsigned long timeout_ms)
 
 //Set the readings per second
 //10, 20, 40, 80, and 320 samples per second is available
-bool NAU7802::setSampleRate(uint8_t rate)
+bool NAU7802::setSampleRate(NAU7802_SPS_Values rate)
 {
   if (rate > 0b111)
     rate = 0b111; //Error check
@@ -172,7 +172,7 @@ bool NAU7802::setSampleRate(uint8_t rate)
 }
 
 //Select between 1 and 2
-bool NAU7802::setChannel(uint8_t channelNumber)
+bool NAU7802::setChannel(NAU7802_Channels channelNumber)
 {
   if (channelNumber == NAU7802_CHANNEL_1)
     return (clearBit(NAU7802_CTRL2_CHS, NAU7802_CTRL2)); //Channel 1 (default)
@@ -216,7 +216,7 @@ bool NAU7802::reset()
 
 //Set the onboard Low-Drop-Out voltage regulator to a given value
 //2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.2, 4.5V are available
-bool NAU7802::setLDO(uint8_t ldoValue)
+bool NAU7802::setLDO(NAU7802_LDO_Values ldoValue)
 {
   if (ldoValue > 0b111)
     ldoValue = 0b111; //Error check
@@ -241,7 +241,7 @@ unsigned long NAU7802::getLDORampDelay()
 
 //Set the gain
 //x1, 2, 4, 8, 16, 32, 64, 128 are avaialable
-bool NAU7802::setGain(uint8_t gainValue)
+bool NAU7802::setGain(NAU7802_Gain_Values gainValue)
 {
   if (gainValue > 0b111)
     gainValue = 0b111; //Error check
@@ -406,7 +406,7 @@ bool NAU7802::setIntPolarityLow()
 }
 
 //Mask & set a given bit within a register
-bool NAU7802::setBit(uint8_t bitNumber, uint8_t registerAddress)
+bool NAU7802::setBit(uint8_t bitNumber, Scale_Registers registerAddress)
 {
   uint8_t value = getRegister(registerAddress);
   value |= (1 << bitNumber); //Set this bit
@@ -414,7 +414,7 @@ bool NAU7802::setBit(uint8_t bitNumber, uint8_t registerAddress)
 }
 
 //Mask & clear a given bit within a register
-bool NAU7802::clearBit(uint8_t bitNumber, uint8_t registerAddress)
+bool NAU7802::clearBit(uint8_t bitNumber, Scale_Registers registerAddress)
 {
   uint8_t value = getRegister(registerAddress);
   value &= ~(1 << bitNumber); //Set this bit
@@ -422,7 +422,7 @@ bool NAU7802::clearBit(uint8_t bitNumber, uint8_t registerAddress)
 }
 
 //Return a given bit within a register
-bool NAU7802::getBit(uint8_t bitNumber, uint8_t registerAddress)
+bool NAU7802::getBit(uint8_t bitNumber, Scale_Registers registerAddress)
 {
   uint8_t value = getRegister(registerAddress);
   value &= (1 << bitNumber); //Clear all but this bit
@@ -430,7 +430,7 @@ bool NAU7802::getBit(uint8_t bitNumber, uint8_t registerAddress)
 }
 
 //Get contents of a register
-uint8_t NAU7802::getRegister(uint8_t registerAddress)
+uint8_t NAU7802::getRegister(Scale_Registers registerAddress)
 {
   _i2cPort->beginTransmission(_deviceAddress);
   _i2cPort->write(registerAddress);
@@ -447,7 +447,7 @@ uint8_t NAU7802::getRegister(uint8_t registerAddress)
 
 //Send a given value to be written to given address
 //Return true if successful
-bool NAU7802::setRegister(uint8_t registerAddress, uint8_t value)
+bool NAU7802::setRegister(Scale_Registers registerAddress, uint8_t value)
 {
   _i2cPort->beginTransmission(_deviceAddress);
   _i2cPort->write(registerAddress);
@@ -458,7 +458,7 @@ bool NAU7802::setRegister(uint8_t registerAddress, uint8_t value)
 }
 
 //Get contents of a 24-bit signed register (conversion result and offsets)
-int32_t NAU7802::get24BitRegister(uint8_t registerAddress)
+int32_t NAU7802::get24BitRegister(Scale_Registers registerAddress)
 {
   _i2cPort->beginTransmission(_deviceAddress);
   _i2cPort->write(registerAddress);
@@ -490,7 +490,7 @@ int32_t NAU7802::get24BitRegister(uint8_t registerAddress)
 
 //Send 24 LSBs of value to given register address. Return true if successful
 //Note: assumes bit 23 is already correct for 24-bit signed
-bool NAU7802::set24BitRegister(uint8_t registerAddress, int32_t value)
+bool NAU7802::set24BitRegister(Scale_Registers registerAddress, int32_t value)
 {
   union
   {
@@ -513,7 +513,7 @@ bool NAU7802::set24BitRegister(uint8_t registerAddress, int32_t value)
 }
 
 //Get contents of a 32-bit register (gains)
-uint32_t NAU7802::get32BitRegister(uint8_t registerAddress)
+uint32_t NAU7802::get32BitRegister(Scale_Registers registerAddress)
 {
   _i2cPort->beginTransmission(_deviceAddress);
   _i2cPort->write(registerAddress);
@@ -538,7 +538,7 @@ uint32_t NAU7802::get32BitRegister(uint8_t registerAddress)
 }
 
 //Send 32-bit value to given register address. Return true if successful
-bool NAU7802::set32BitRegister(uint8_t registerAddress, uint32_t value)
+bool NAU7802::set32BitRegister(Scale_Registers registerAddress, uint32_t value)
 {
   _i2cPort->beginTransmission(_deviceAddress);
   _i2cPort->write(registerAddress);
