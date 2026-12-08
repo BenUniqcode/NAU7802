@@ -52,11 +52,11 @@ bool NAU7802::begin(TwoWire &wirePort, bool initialize)
 
     result &= powerUp(); //Power on analog and digital sections of the scale
 
-    result &= setLDO(NAU7802_LDO_3V3); //Set LDO to 3.3V
+    result &= setLDO(NAU7802_LDO_3V0); //Set LDO to 3.3V
 
     result &= setGain(NAU7802_GAIN_128); //Set gain to 128
 
-    result &= setSampleRate(NAU7802_SPS_80); //Set samples per second to 80
+    result &= setSampleRate(NAU7802_SPS_10); //Set samples per second to 80
 
     //Turn off CLK_CHP. From 9.1 power on sequencing.
     uint8_t adc = getRegister(NAU7802_ADC);
@@ -250,7 +250,12 @@ bool NAU7802::setGain(uint8_t gainValue)
   value &= 0b11111000; //Clear gain bits
   value |= gainValue;  //Mask in new bits
 
-  return (setRegister(NAU7802_CTRL1, value));
+  if (setRegister(NAU7802_CTRL1, value))
+  {
+    lastSetGain = gainValue;
+    return true;
+  }
+  return false;
 }
 
 //Get the revision code of this IC
@@ -345,6 +350,46 @@ float NAU7802::getWeight(bool allowNegativeWeights, uint8_t samplesToTake, unsig
 
   float weight = ((float)(onScale - _zeroOffset)) / _calibrationFactor;
   return (weight);
+}
+
+// Read from the built-in temperature sensor
+float NAU7802::getTemperature()
+{
+  NAU7802_Gain_Values prevGain = lastSetGain;
+  // Datasheet says PGA gain must be 1x or 2x for temperature sensing
+  setGain(NAU7802_GAIN_1);
+  setBit(NAU7802_I2CCTRL_TS, NAU7802_I2C_CONTROL);
+  // Read ADC to clear it in case it's from before we switched over to 
+  // the temp sensor - might be unnecessary but seems a reasonable precaution
+  int32_t reading;
+  if (available())
+  {
+    reading = getReading();
+    Serial.printf("Clearing extant sample: %d\n", reading);
+  } 
+  // Wait for next ADC sample
+  unsigned long timeoutAt = millis() + 1000U;
+  bool dataAvailable = false;
+  for (int i = 0; i < 10; i++)
+  {
+    while(millis() < timeoutAt)
+    {
+      if (available())
+      {
+        dataAvailable = true;
+        break;
+      }
+      delay(10);
+    }
+    if (available())
+    {
+      // Read the ADC
+      reading = getReading();
+      Serial.printf("Temperature sensor sample: %d\n", reading);
+    }
+  }
+
+  setGain(prevGain);
 }
 
 //Set Int pin to be high when data is ready (default)

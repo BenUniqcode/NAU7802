@@ -90,6 +90,19 @@ typedef enum
   NAU7802_CTRL2_CHS = 7,
 } CTRL2_Bits;
 
+//Bits within the I2C CONTROL register
+typedef enum
+{
+  NAU7802_I2CCTRL_BGPCP = 0, // Bandgap Chopper Disable
+  NAU7802_I2CCTRL_TS = 1, // Temperature Sensor select
+  NAU7802_I2CCTRL_BOPGA = 2, // Enable burnout current source
+  NAU7802_I2CCTRL_SI = 3, // Short input to measure offset
+  NAU7802_I2CCTRL_WPD = 4, // Weak pullup disable
+  NAU7802_I2CCTRL_SPE = 5, // Strong pullup enable
+  NAU7802_I2CCTRL_FRD = 6, // Fast Read ADC Data
+  NAU7802_I2CCTRL_CRSD = 7, // Pull SDA low when conversion ready
+} I2CCTRL_Bits;
+
 //Bits within the PGA register
 typedef enum
 {
@@ -190,6 +203,8 @@ public:
 
   float getWeight(bool allowNegativeWeights = false, uint8_t samplesToTake = 8, unsigned long timeout_ms = 1000); //Once you've set zero offset and cal factor, you can ask the library to do the calculations for you.
 
+  float getTemperature(); // Read from the temperature sensor
+
   bool setGain(uint8_t gainValue);        //Set the gain. x1, 2, 4, 8, 16, 32, 64, 128 are available
   bool setLDO(uint8_t ldoValue);          //Set the onboard Low-Drop-Out voltage regulator to a given value. 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.2, 4.5V are avaialable
   void setLDORampDelay(unsigned long delay); //LDO (AVDD) takes ~200ms to ramp up. During .begin, delay for _ldoRampDelay before performing calibrateAFE
@@ -236,6 +251,7 @@ private:
   //y = mx+b
   int32_t _zeroOffset = 0;        //This is b
   float _calibrationFactor = 1.0; //This is m. User provides this number so that we can output y when requested
+  NAU7802_Gain_Values lastSetGain = NAU7802_GAIN_128;
 
   unsigned long _ldoRampDelay = 250; //During begin, wait this many millis after configuring the LDO before performing calibrateAFE
 };
