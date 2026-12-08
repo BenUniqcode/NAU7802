@@ -203,7 +203,7 @@ public:
 
   float getWeight(bool allowNegativeWeights = false, uint8_t samplesToTake = 8, unsigned long timeout_ms = 1000); //Once you've set zero offset and cal factor, you can ask the library to do the calculations for you.
 
-  float getTemperature(); // Read from the temperature sensor
+  int32_t getTemperature(); // Read from the temperature sensor
 
   bool setGain(uint8_t gainValue);        //Set the gain. x1, 2, 4, 8, 16, 32, 64, 128 are available
   bool setLDO(uint8_t ldoValue);          //Set the onboard Low-Drop-Out voltage regulator to a given value. 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.2, 4.5V are avaialable

@@ -353,7 +353,7 @@ float NAU7802::getWeight(bool allowNegativeWeights, uint8_t samplesToTake, unsig
 }
 
 // Read from the built-in temperature sensor
-float NAU7802::getTemperature()
+int32_t NAU7802::getTemperature()
 {
   NAU7802_Gain_Values prevGain = lastSetGain;
   // Datasheet says PGA gain must be 1x or 2x for temperature sensing
@@ -390,6 +390,7 @@ float NAU7802::getTemperature()
   }
 
   setGain(prevGain);
+  return reading;
 }
 
 //Set Int pin to be high when data is ready (default)
