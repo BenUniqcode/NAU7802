@@ -161,9 +161,6 @@ bool NAU7802::waitForCalibrateAFE(unsigned long timeout_ms)
 //10, 20, 40, 80, and 320 samples per second is available
 bool NAU7802::setSampleRate(NAU7802_SPS_Values rate)
 {
-  if (rate > 0b111)
-    rate = 0b111; //Error check
-
   uint8_t value = getRegister(NAU7802_CTRL2);
   value &= 0b10001111; //Clear CRS bits
   value |= rate << 4;  //Mask in new CRS bits
@@ -218,9 +215,6 @@ bool NAU7802::reset()
 //2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.2, 4.5V are available
 bool NAU7802::setLDO(NAU7802_LDO_Values ldoValue)
 {
-  if (ldoValue > 0b111)
-    ldoValue = 0b111; //Error check
-
   //Set the value of the LDO
   uint8_t value = getRegister(NAU7802_CTRL1);
   value &= 0b11000111;    //Clear LDO bits
@@ -243,9 +237,6 @@ unsigned long NAU7802::getLDORampDelay()
 //x1, 2, 4, 8, 16, 32, 64, 128 are avaialable
 bool NAU7802::setGain(NAU7802_Gain_Values gainValue)
 {
-  if (gainValue > 0b111)
-    gainValue = 0b111; //Error check
-
   uint8_t value = getRegister(NAU7802_CTRL1);
   value &= 0b11111000; //Clear gain bits
   value |= gainValue;  //Mask in new bits
